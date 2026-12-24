@@ -11,7 +11,7 @@ export default function App() {
 
   const [timelineT, setTimelineT] = useState(0);
   const [mode, setMode] = useState<'cinema' | 'walk' | 'orbit'>('cinema');
-  const [isAudioOn, setIsAudioOn] = useState(false);
+  const [isAudioOn, setIsAudioOn] = useState(true);
   const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
@@ -20,6 +20,14 @@ export default function App() {
 
     const audio = new GardenAudioEngine();
     audioRef.current = audio;
+    audio.start();
+
+    const unlockAudio = () => {
+      audio.resumeIfNeeded();
+    };
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('touchstart', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio);
 
     const scene = new GauriGardenScene(container, {
       onTimelineChange: (t) => setTimelineT(t),
@@ -31,6 +39,9 @@ export default function App() {
     sceneRef.current = scene;
 
     return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('touchstart', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
       scene.dispose();
       audio.dispose();
       sceneRef.current = null;

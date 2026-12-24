@@ -37,6 +37,12 @@ export class GardenAudioEngine {
     return this.ctx;
   }
 
+  public resumeIfNeeded(): void {
+    if (this.isPlaying && this.ctx && this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+  }
+
   public start(): void {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain || this.isPlaying) return;
