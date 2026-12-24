@@ -153,7 +153,6 @@ export default function App() {
   }, []);
 
   const handleEnterBloomingGarden = useCallback(() => {
-    sparkleAudio.stopMusic();
     setPage('garden');
   }, []);
 
@@ -292,7 +291,7 @@ export default function App() {
             className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#ffb6d6]/45 bg-[#0a0810]/82 px-6 py-2.5 font-display text-[19px] sm:text-[21px] italic tracking-[0.02em] text-[#ffe3ef] shadow-[0_0_28px_rgba(255,118,174,0.28)] transition-all duration-200 hover:border-[#ffb6d6]/75 hover:bg-[#ff75b2]/20 active:scale-95"
           >
             <Flower2 className="h-4 w-4 text-[#ff9ec8]" />
-            <span>Enter the blooming world</span>
+            <span>Enter the blooming garden</span>
           </button>
         </div>
       )}

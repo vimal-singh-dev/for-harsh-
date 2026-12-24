@@ -12,7 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'assets/aistudio/gauri_portrait.jpg'],
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'assets/aistudio/gauri_portrait.jpg', 'assets/audio/song.mp3'],
         manifest: {
           id: '/',
           name: 'A Thousand Ways to Love You — For Gauri',
@@ -46,7 +46,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,mp3,woff,woff2}'],
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           runtimeCaching: [
             {

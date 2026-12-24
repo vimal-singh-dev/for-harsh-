@@ -90,22 +90,9 @@ class SparkleAudioEngine {
     }
   }
 
-  public startMusic(restart = false) {
+  public startMusic(_restart = false) {
     this.enabled = true;
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain) return;
-
-    if (restart) {
-      this.stepIdx = 0;
-    }
-
-    const now = ctx.currentTime;
-    this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(0.85, now, 0.35);
-
-    if (!this.musicPlaying) {
-      this.startMusicLoop();
-    }
+    startBackgroundSong();
   }
 
   public stopMusic() {
@@ -263,3 +250,34 @@ class SparkleAudioEngine {
 }
 
 export const sparkleAudio = new SparkleAudioEngine();
+
+let bgSong: HTMLAudioElement | null = null;
+let bgSongWanted = false;
+
+function getBgSong(): HTMLAudioElement | null {
+  if (typeof window === 'undefined') return null;
+  if (!bgSong) {
+    bgSong = new Audio('/assets/audio/song.mp3');
+    bgSong.loop = true;
+    bgSong.preload = 'auto';
+    bgSong.volume = 0.85;
+  }
+  return bgSong;
+}
+
+export function startBackgroundSong(): void {
+  bgSongWanted = true;
+  const audio = getBgSong();
+  if (!audio) return;
+  if (audio.paused) {
+    audio.play().catch(() => {});
+  }
+}
+
+export function resumeBackgroundSongIfNeeded(): void {
+  if (!bgSongWanted) return;
+  const audio = getBgSong();
+  if (audio && audio.paused) {
+    audio.play().catch(() => {});
+  }
+}

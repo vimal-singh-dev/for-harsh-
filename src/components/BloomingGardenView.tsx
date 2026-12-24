@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { GauriGardenScene } from '../garden/GauriGardenScene';
-import { GardenAudioEngine } from '../garden/audioEngine';
+import {
+  resumeBackgroundSongIfNeeded,
+  startBackgroundSong,
+} from '../lib/audio';
 import {
   PORTRAIT_PHOTOS,
   RECIPIENT_NAME,
@@ -11,7 +14,6 @@ import {
 export function BloomingGardenView() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<GauriGardenScene | null>(null);
-  const audioRef = useRef<GardenAudioEngine | null>(null);
 
   const [timelineT, setTimelineT] = useState(0);
   const [mode, setMode] = useState<'cinema' | 'walk' | 'orbit'>('cinema');
@@ -22,12 +24,10 @@ export function BloomingGardenView() {
     const container = mountRef.current;
     if (!container) return;
 
-    const audio = new GardenAudioEngine();
-    audioRef.current = audio;
-    audio.start();
+    startBackgroundSong();
 
     const unlockAudio = () => {
-      audio.resumeIfNeeded();
+      resumeBackgroundSongIfNeeded();
     };
     window.addEventListener('pointerdown', unlockAudio, { passive: true });
     window.addEventListener('touchstart', unlockAudio, { passive: true });
@@ -38,7 +38,7 @@ export function BloomingGardenView() {
       onModeChange: (nextMode) => setMode(nextMode),
       onPortraitChange: (index) => setActivePortrait(index),
       onContextLost: (lost) => setContextLost(lost),
-      onRippleSound: () => audio.playRippleChime(),
+      onRippleSound: () => {},
     });
     sceneRef.current = scene;
 
@@ -47,9 +47,7 @@ export function BloomingGardenView() {
       window.removeEventListener('touchstart', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);
       scene.dispose();
-      audio.dispose();
       sceneRef.current = null;
-      audioRef.current = null;
     };
   }, []);
 
