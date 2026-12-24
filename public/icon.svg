@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="70%">
+      <stop offset="0%" stop-color="#1d112b"/>
+      <stop offset="65%" stop-color="#0d0815"/>
+      <stop offset="100%" stop-color="#07050b"/>
+    </radialGradient>
+    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff5f8"/>
+      <stop offset="38%" stop-color="#ff88be"/>
+      <stop offset="72%" stop-color="#ffd585"/>
+      <stop offset="100%" stop-color="#d29cff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#ff77b2" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ff77b2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="252" r="200" fill="url(#glow)"/>
+  <path d="M256 382 C256 382 126 296 126 204 C126 154 166 122 208 122 C234 122 248 136 256 152 C264 136 278 122 304 122 C346 122 386 154 386 204 C386 296 256 382 256 382 Z" fill="url(#heartGrad)"/>
+  <path d="M352 132 L357 149 L374 154 L357 159 L352 176 L347 159 L330 154 L347 149 Z" fill="#fffaf0"/>
+  <path d="M168 292 L171 302 L181 305 L171 308 L168 318 L165 308 L155 305 L165 302 Z" fill="#ffe6b0" opacity="0.9"/>
+</svg>

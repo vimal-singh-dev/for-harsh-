@@ -1,6 +1,6 @@
 {
-  "name": "Gauri — A Garden of Petals",
-  "description": "An interactive 3D flower garden that spirals through luminous blooms and swirling butterflies into a starry moonlit petal portrait of Gauri.",
+  "name": "For Gauri — 3D Love Portrait",
+  "description": "An interactive 3D shimmering typographic portrait of Gauri woven from I love you in 54 languages, with touch-driven color bloom, glitter sparkles, and draggable blooming phrases.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
