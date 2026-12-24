@@ -134,7 +134,7 @@ export default function App() {
   );
 
   const handleHoldHeart = useCallback(() => {
-    showToast('Every heartbeat says your name, Palak.', 'rose');
+    showToast('Every heartbeat says your name, Gauri.', 'rose');
     sparkleAudio.playBloomChord();
   }, [showToast]);
 

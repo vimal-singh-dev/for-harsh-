@@ -51,7 +51,7 @@ export function IntroOverlay({ phase, onStart, onSkip }: IntroOverlayProps) {
               textShadow: '0 0 28px rgba(255, 134, 186, 0.72), 0 0 6px rgba(255,255,255,0.65)',
             }}
           >
-            I love you, Palak.
+            I love you, Gauri.
           </p>
         </div>
       )}

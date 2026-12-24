@@ -64,7 +64,7 @@ export function Canvas2DFallback() {
     <canvas
       ref={canvasRef}
       className="fixed inset-0 w-full h-full bg-[#07050b]"
-      aria-label="Typography portrait of Palak"
+      aria-label="Typography portrait of Gauri"
     />
   );
 }

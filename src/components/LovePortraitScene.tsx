@@ -1631,7 +1631,7 @@ export const LovePortraitScene = forwardRef<LovePortraitSceneHandle, LovePortrai
       <div
         ref={mountRef}
         className="absolute inset-0 w-full h-full overflow-hidden bg-[#07050b]"
-        aria-label="Interactive 2.5D typography portrait of Palak"
+        aria-label="Interactive 2.5D typography portrait of Gauri"
       />
     );
   }
