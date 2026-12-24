@@ -253,15 +253,6 @@ export class GauriGardenScene {
     this.resizeObserver = new ResizeObserver(this.handleResize);
     this.resizeObserver.observe(this.container);
 
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      this.isPlaying = false;
-      this.autoCycle = false;
-      this.timelineT = 0.0;
-    }
-
     if (!this.isSoftwareGl) {
       this.renderer.compile(this.scene, this.camera);
     }
@@ -310,13 +301,13 @@ export class GauriGardenScene {
         upEvent.clientX - this.pointerDownPos.x,
         upEvent.clientY - this.pointerDownPos.y
       );
-      if (dist < 6) {
+      if (dist < 18) {
         const rect = this.renderer.domElement.getBoundingClientRect();
         _ndc.x = ((upEvent.clientX - rect.left) / rect.width) * 2 - 1;
         _ndc.y = -((upEvent.clientY - rect.top) / rect.height) * 2 + 1;
         this.raycaster.setFromCamera(_ndc, this.camera);
 
-        // Allow clicking directly on any of the 5 floating portraits in the starry sky!
+        // Allow clicking directly on any of the floating portraits in the starry sky!
         if (this.timelineT > 0.62) {
           const hits = this.raycaster.intersectObjects(
             this.portrait.hitTargets,
@@ -347,6 +338,12 @@ export class GauriGardenScene {
         } else {
           this.nextPortrait();
         }
+      } else if (this.timelineT < 0.72) {
+        // Even after a drag/pan in the garden, continue the journey toward the images
+        this.isPlaying = true;
+        this.mode = 'cinema';
+        this.targetSeekT = null;
+        this.callbacks.onModeChange('cinema');
       }
     };
     window.addEventListener('pointerup', onUp);
@@ -444,7 +441,7 @@ export class GauriGardenScene {
     const dt = Math.min(delta, 0.08);
     this.elapsed += dt;
 
-    if (this.isPlaying && this.mode === 'cinema') {
+    if (this.isPlaying && (this.mode === 'cinema' || this.mode === 'orbit')) {
       this.timelineT = Math.min(
         1.0,
         this.timelineT + dt / TOTAL_DURATION_SECONDS
