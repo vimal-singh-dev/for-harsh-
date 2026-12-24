@@ -4,9 +4,9 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Flower2, RotateCcw } from 'lucide-react';
 import {
   HotspotHitEvent,
-  InteractionMode,
   LovePortraitScene,
   LovePortraitSceneHandle,
   PickedPhraseEvent,
@@ -17,10 +17,9 @@ import {
   FloatingPhrasesLayer,
 } from './components/FloatingPhrasesLayer';
 import { IntroOverlay, IntroPhase } from './components/IntroOverlay';
-import { LoveLetterModal } from './components/LoveLetterModal';
-import { ControlDock } from './components/ControlDock';
 import { Canvas2DFallback } from './components/Canvas2DFallback';
-import { LOVE_PHRASES, LovePhrase, PALETTES, PaletteTheme } from './lib/phrases';
+import { BloomingGardenView } from './components/BloomingGardenView';
+import { LovePhrase, PALETTES } from './lib/phrases';
 import { LOVE_CONFIG } from './config/loveConfig';
 import { sparkleAudio } from './lib/audio';
 
@@ -36,14 +35,9 @@ export default function App() {
   const uidCounterRef = useRef(1);
   const hotspotTimerRef = useRef<number | null>(null);
 
-  const [mode, setMode] = useState<InteractionMode>('bloom');
-  const [palette, setPalette] = useState<PaletteTheme>(PALETTES[0]);
-  const [audioOn, setAudioOn] = useState(false);
-  const [gyroActive, setGyroActive] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
-  const [letterOpen, setLetterOpen] = useState(false);
+  const [palette] = useState(PALETTES[0]);
+  const [page, setPage] = useState<'portrait' | 'garden'>('portrait');
   const [webglFailed, setWebglFailed] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
   const [introPhase, setIntroPhase] = useState<IntroPhase>('waiting');
 
   const [pickedPhrases, setPickedPhrases] = useState<ActivePickedPhrase[]>([]);
@@ -60,6 +54,7 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (hotspotTimerRef.current !== null) window.clearTimeout(hotspotTimerRef.current);
+      sparkleAudio.stopMusic();
     };
   }, []);
 
@@ -93,7 +88,6 @@ export default function App() {
     const uid = uidCounterRef.current++;
     setActiveWhisper(null);
     setPickedPhrases((prev) => {
-      // Keep picked active list focused & silky smooth (release oldest if > 5 active)
       const trimmed = prev.length >= 5 ? prev.slice(prev.length - 4) : prev;
       return [
         ...trimmed,
@@ -139,7 +133,6 @@ export default function App() {
   }, [showToast]);
 
   const handleStart = useCallback(() => {
-    setAudioOn(true);
     sparkleAudio.startMusic(true);
     if (webglFailed || !sceneRef.current) {
       setIntroPhase('done');
@@ -151,48 +144,22 @@ export default function App() {
   const handleReplay = useCallback(() => {
     setPickedPhrases([]);
     setHotspotToast(null);
-    if (audioOn) sparkleAudio.startMusic(true);
+    sparkleAudio.startMusic(true);
     sceneRef.current?.replayFilm();
-  }, [audioOn]);
+  }, []);
 
   const handleSkipIntro = useCallback(() => {
     sceneRef.current?.skipFilm();
   }, []);
 
-  const handleReset = useCallback(() => {
-    setPickedPhrases([]);
-    setActiveWhisper(null);
-    sceneRef.current?.resetView();
+  const handleEnterBloomingGarden = useCallback(() => {
+    sparkleAudio.stopMusic();
+    setPage('garden');
   }, []);
 
-  const handleToggleAudio = useCallback(() => {
-    setAudioOn((prev) => {
-      const next = !prev;
-      sparkleAudio.setEnabled(next);
-      return next;
-    });
-  }, []);
-
-  const handleEnableGyro = useCallback(async () => {
-    const res = await sceneRef.current?.requestGyro();
-    if (res === 'granted') {
-      setGyroActive(true);
-      showToast('Gentle tilt parallax enabled.', 'lavender');
-    } else if (res === 'denied') {
-      showToast('Tilt permission declined.', 'lavender');
-    } else {
-      showToast('Tilt sensor unavailable on this device.', 'lavender');
-    }
-  }, [showToast]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'h' || e.key === 'H') setDockCollapsed((p) => !p);
-      if (e.key === 'Escape') setLetterOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  if (page === 'garden') {
+    return <BloomingGardenView />;
+  }
 
   const isIntroRunning = introPhase !== 'done';
   const whisperLeft = activeWhisper
@@ -208,7 +175,7 @@ export default function App() {
       ) : (
         <LovePortraitScene
           ref={sceneRef}
-          mode={mode}
+          mode="bloom"
           palette={palette}
           onSpotMove={handleSpotMove}
           onSpotEnd={handleSpotEnd}
@@ -217,24 +184,42 @@ export default function App() {
           onHoldHeart={handleHoldHeart}
           onIntroPhase={setIntroPhase}
           onWebGLUnavailable={() => setWebglFailed(true)}
-          onFirstInteract={() => setHasInteracted(true)}
+          onFirstInteract={() => {}}
         />
       )}
 
-      {/* Subtle top scrim keeping header crisp (hidden on blank opening page) */}
+      {/* Top bar: For Gauri + Replay & Blooming Garden buttons (hidden on blank opening page) */}
       {introPhase !== 'waiting' && (
         <>
           <div
             aria-hidden="true"
             className="pointer-events-none fixed top-0 left-0 right-0 z-10 h-20 bg-gradient-to-b from-[#07050b]/85 via-[#07050b]/35 to-transparent"
           />
-          <header className="pointer-events-none fixed top-0 left-0 right-0 z-30 flex items-baseline justify-between px-5 pt-safe">
+          <header className="pointer-events-none fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 pt-safe">
             <h1 className="font-display text-[26px] sm:text-[30px] font-medium italic tracking-[0.01em] text-white/95 whitespace-nowrap shrink-0">
               {LOVE_CONFIG.shortTitle}
             </h1>
-            <p className="text-[11px] font-medium tracking-[0.05em] text-white/60 whitespace-nowrap shrink-0 tabular-nums">
-              {LOVE_PHRASES.length} languages
-            </p>
+
+            <div className="pointer-events-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleEnterBloomingGarden}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#ffb6d6]/35 bg-[#ff75b2]/14 px-3.5 py-1.5 text-xs font-medium text-[#ffd7e8] transition-colors hover:bg-[#ff75b2]/26 active:scale-95 whitespace-nowrap shrink-0"
+              >
+                <Flower2 className="h-3.5 w-3.5" />
+                <span>Blooming Garden</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleReplay}
+                aria-label="Replay"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0a0810]/80 px-3.5 py-1.5 text-xs font-medium text-white/90 transition-colors hover:bg-white/15 active:scale-95 whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Replay</span>
+              </button>
+            </div>
           </header>
         </>
       )}
@@ -298,40 +283,18 @@ export default function App() {
         </div>
       )}
 
-      {/* Subtle one-line interaction hint after intro finishes */}
-      {!isIntroRunning && !hasInteracted && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none fixed left-0 right-0 z-20 flex justify-center px-6 transition-opacity duration-500 ${
-            dockCollapsed ? 'bottom-16' : 'bottom-[138px]'
-          }`}
-        >
-          <p className="text-center text-[12px] font-medium tracking-[0.02em] text-white/70">
-            Drag to bloom · Long-press a phrase to carry it
-          </p>
-        </div>
-      )}
-
-      {/* Personal love letter modal */}
-      <LoveLetterModal open={letterOpen} onClose={() => setLetterOpen(false)} />
-
-      {/* Minimal collapsible bottom dock (hidden gracefully during opening animation) */}
+      {/* Bottom message & button once the 56-language portrait completes */}
       {!isIntroRunning && (
-        <ControlDock
-          mode={mode}
-          onModeChange={setMode}
-          palette={palette}
-          onPaletteChange={setPalette}
-          audioOn={audioOn}
-          onToggleAudio={handleToggleAudio}
-          onOpenLetter={() => setLetterOpen(true)}
-          onReplay={handleReplay}
-          onReset={handleReset}
-          onEnableGyro={handleEnableGyro}
-          gyroActive={gyroActive}
-          collapsed={dockCollapsed}
-          onToggleCollapse={() => setDockCollapsed((p) => !p)}
-        />
+        <div className="pointer-events-none fixed inset-x-0 bottom-7 z-30 flex justify-center px-6 phrase-bloom">
+          <button
+            type="button"
+            onClick={handleEnterBloomingGarden}
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#ffb6d6]/45 bg-[#0a0810]/82 px-6 py-2.5 font-display text-[19px] sm:text-[21px] italic tracking-[0.02em] text-[#ffe3ef] shadow-[0_0_28px_rgba(255,118,174,0.28)] transition-all duration-200 hover:border-[#ffb6d6]/75 hover:bg-[#ff75b2]/20 active:scale-95"
+          >
+            <Flower2 className="h-4 w-4 text-[#ff9ec8]" />
+            <span>Enter the blooming world</span>
+          </button>
+        </div>
       )}
     </main>
   );
